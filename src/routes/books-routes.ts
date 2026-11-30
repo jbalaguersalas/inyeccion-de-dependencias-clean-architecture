@@ -3,8 +3,10 @@ import type { Response } from "express";
 import { validate as validateUuid } from "uuid";
 import type { Book, BookData, BooksStorage } from "../services/books-storage";
 import { BooksStorageInMemory } from "../services/books-storage-in-memory";
+import { BooksStorageInNoSQL } from "../services/books-storage-in-nosql";
 
-const storage: BooksStorage = new BooksStorageInMemory();
+//const storage: BooksStorage = new BooksStorageInMemory();
+const storage: BooksStorage = new BooksStorageInNoSQL();
 
 type Input = Record<string, unknown>;
 
