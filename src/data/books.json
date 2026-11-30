@@ -1,0 +1,7 @@
+[
+  { "id": "6f1c2b8e-3d4a-4c5b-9e6f-7a8b9c0d1e2f", "title": "Cien años de soledad", "author": "Gabriel García Márquez", "year": 1967, "pages": 471 },
+  { "id": "a2b3c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d", "title": "Don Quijote de la Mancha", "author": "Miguel de Cervantes", "year": 1605, "pages": 1250 },
+  { "id": "b3c4d5e6-f7a8-4b9c-8d1e-2f3a4b5c6d7e", "title": "La sombra del viento", "author": "Carlos Ruiz Zafón", "year": 2001, "pages": 565 },
+  { "id": "c4d5e6f7-a8b9-4c0d-9e2f-3a4b5c6d7e8f", "title": "Fahrenheit 451", "author": "Ray Bradbury", "year": 1953, "pages": 249 },
+  { "id": "e6f7a8b9-c0d1-4e2f-9a4b-5c6d7e8f9a0b", "title": "1984", "author": "George Orwell", "year": 1949, "pages": 328 }
+]
