@@ -2,77 +2,75 @@ import { Router } from "express";
 import type { Response } from "express";
 import { validate as validateUuid } from "uuid";
 import type { Book, BookData, BooksStorage } from "../services/books-storage";
-import { BooksStorageInMemory } from "../services/books-storage-in-memory";
-import { BooksStorageInNoSQL } from "../services/books-storage-in-nosql";
-
-//const storage: BooksStorage = new BooksStorageInMemory();
-const storage: BooksStorage = new BooksStorageInNoSQL();
 
 type Input = Record<string, unknown>;
 
-const router = Router();
+// Las rutas ya no eligen el almacenamiento: se lo pasan desde index.ts
+export function createBooksRouter(storage: BooksStorage): Router {
+  const router = Router();
 
-// GET /api/books?q=viento&limit=2
-router.get("/", async (req, res) => {
-  const { q, limit } = req.query;
-  if (limit !== undefined && !isPositiveInt(Number(limit))) {
-    res.status(400).json({ error: "limit tiene que ser un entero mayor que 0" });
-    return;
+  // GET /api/books?q=viento&limit=2
+  router.get("/", async (req, res) => {
+    const { q, limit } = req.query;
+    if (limit !== undefined && !isPositiveInt(Number(limit))) {
+      res.status(400).json({ error: "limit tiene que ser un entero mayor que 0" });
+      return;
+    }
+
+    let books = await storage.findAll();
+    if (typeof q === "string") books = books.filter((b) => matchesText(b, q));
+    if (limit !== undefined) books = books.slice(0, Number(limit));
+    res.json(books);
+  });
+
+  router.get("/:id", async (req, res) => {
+    if (!checkUuid(req.params.id, res)) return;
+
+    const book = await storage.findById(req.params.id);
+    if (!book) return notFound(res);
+    res.json(book);
+  });
+
+  router.post("/", async (req, res) => {
+    const body = req.body ?? {};
+    const errors = validateBook(body);
+
+    if (Object.keys(errors).length > 0) {
+      res.status(400).json({ errors });
+      return;
+    }
+
+    const newBook = await storage.create(toBookData(body));
+    res.status(201).json(newBook);
+  });
+
+  // PUT cambia el libro entero, PATCH solo los campos que lleguen
+  router.put("/:id", (req, res) => replace(req.params.id, req.body ?? {}, false, res));
+  router.patch("/:id", (req, res) => replace(req.params.id, req.body ?? {}, true, res));
+
+  router.delete("/:id", async (req, res) => {
+    if (!checkUuid(req.params.id, res)) return;
+
+    if (!(await storage.delete(req.params.id))) return notFound(res);
+    res.json({ message: "Libro borrado" });
+  });
+
+  async function replace(id: string, body: Input, partial: boolean, res: Response) {
+    if (!checkUuid(id, res)) return;
+    if (!(await storage.findById(id))) return notFound(res);
+
+    const errors = validateBook(body, partial);
+    if (Object.keys(errors).length > 0) {
+      res.status(400).json({ errors });
+      return;
+    }
+
+    const data = partial ? pickBookData(body) : toBookData(body);
+    res.json(await storage.update(id, data));
   }
 
-  let books = await storage.findAll();
-  if (typeof q === "string") books = books.filter((b) => matchesText(b, q));
-  if (limit !== undefined) books = books.slice(0, Number(limit));
-  res.json(books);
-});
-
-router.get("/:id", async (req, res) => {
-  if (!checkUuid(req.params.id, res)) return;
-
-  const book = await storage.findById(req.params.id);
-  if (!book) return notFound(res);
-  res.json(book);
-});
-
-router.post("/", async (req, res) => {
-  const body = req.body ?? {};
-  const errors = validateBook(body);
-
-  if (Object.keys(errors).length > 0) {
-    res.status(400).json({ errors });
-    return;
-  }
-
-  const newBook = await storage.create(toBookData(body));
-  res.status(201).json(newBook);
-});
-
-// PUT cambia el libro entero, PATCH solo los campos que lleguen
-router.put("/:id", (req, res) => replace(req.params.id, req.body ?? {}, false, res));
-router.patch("/:id", (req, res) => replace(req.params.id, req.body ?? {}, true, res));
-
-router.delete("/:id", async (req, res) => {
-  if (!checkUuid(req.params.id, res)) return;
-
-  if (!(await storage.delete(req.params.id))) return notFound(res);
-  res.json({ message: "Libro borrado" });
-});
-
-async function replace(id: string, body: Input, partial: boolean, res: Response) {
-  if (!checkUuid(id, res)) return;
-  if (!(await storage.findById(id))) return notFound(res);
-
-  const errors = validateBook(body, partial);
-  if (Object.keys(errors).length > 0) {
-    res.status(400).json({ errors });
-    return;
-  }
-
-  const data = partial ? pickBookData(body) : toBookData(body);
-  res.json(await storage.update(id, data));
+  return router;
 }
-
-export default router;
 
 function checkUuid(id: string, res: Response) {
   if (validateUuid(id)) return true;
