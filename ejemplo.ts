@@ -1,4 +1,5 @@
 // npx tsx ejemplo.ts
+export {};
 
 // 1. El contrato: "algo que sabe enviar un mensaje"
 interface Sender {
