@@ -11,6 +11,19 @@ npm run dev
 
 Para MongoDB, copia `.env.example` a `.env` y pon tu `MONGODB_URI`. Si la colección está vacía, se rellena con `books.json`.
 
+Para cambiar entre memoria y MongoDB, cambia la línea del repositorio en `src/index.ts`.
+
+## Estructura
+
+```
+src/
+├── domain/           Book y el puerto BooksRepository
+├── application/      BooksService: validar, filtrar y limitar
+├── infrastructure/   adaptadores: memoria y MongoDB
+├── http/             rutas de Express
+└── index.ts          monta repositorio → servicio → rutas
+```
+
 ## Rutas
 
 | Método | Ruta | Qué hace |
