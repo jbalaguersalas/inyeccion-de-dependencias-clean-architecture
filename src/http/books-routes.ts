@@ -1,12 +1,13 @@
 import { Router } from "express";
 import type { Response } from "express";
 import { validate as validateUuid } from "uuid";
-import type { Book, BookData, BooksStorage } from "../services/books-storage";
+import type { Book, BookData } from "../domain/book";
+import type { BooksRepository } from "../domain/books-repository";
 
 type Input = Record<string, unknown>;
 
 // Las rutas ya no eligen el almacenamiento: se lo pasan desde index.ts
-export function createBooksRouter(storage: BooksStorage): Router {
+export function createBooksRouter(storage: BooksRepository): Router {
   const router = Router();
 
   // GET /api/books?q=viento&limit=2

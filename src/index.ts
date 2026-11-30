@@ -1,9 +1,9 @@
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
-import { createBooksRouter } from "./routes/books-routes";
-import type { BooksStorage } from "./services/books-storage";
-import { BooksStorageInMemory } from "./services/books-storage-in-memory";
-import { BooksStorageInNoSQL } from "./services/books-storage-in-nosql";
+import { createBooksRouter } from "./http/books-routes";
+import type { BooksRepository } from "./domain/books-repository";
+import { BooksRepositoryInMemory } from "./infrastructure/books-repository-in-memory";
+import { BooksRepositoryMongo } from "./infrastructure/books-repository-mongo";
 
 // Lee el .env sin instalar dotenv (Node 20.12+)
 try {
@@ -11,14 +11,14 @@ try {
 } catch {}
 
 // Para cambiar de memoria a MongoDB, cambia SOLO esta línea
-const storage: BooksStorage = new BooksStorageInMemory();
-// const storage: BooksStorage = new BooksStorageInNoSQL();
+const repository: BooksRepository = new BooksRepositoryInMemory();
+// const repository: BooksRepository = new BooksRepositoryMongo();
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
 
 app.use(express.json());
-app.use("/api/books", createBooksRouter(storage)); // inyección
+app.use("/api/books", createBooksRouter(repository)); // inyección
 
 app.use((req, res) => {
   res.status(404).json({ error: "Ruta no encontrada" });

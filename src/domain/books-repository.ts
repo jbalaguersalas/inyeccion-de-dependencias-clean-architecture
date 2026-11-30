@@ -1,14 +1,7 @@
-export interface Book {
-  id: string;
-  title: string;
-  author: string;
-  year: number;
-  pages: number;
-}
+import type { Book, BookData } from "./book";
 
-export type BookData = Omit<Book, "id">;
-
-export interface BooksStorage {
+// El puerto: qué necesitamos para guardar libros, no cómo se guardan
+export interface BooksRepository {
   findAll(): Promise<Book[]>;
   findById(id: string): Promise<Book | null>;
   create(data: BookData): Promise<Book>;

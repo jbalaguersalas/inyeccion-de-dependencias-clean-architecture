@@ -1,8 +1,9 @@
 import { v4 as uuidv4 } from "uuid";
-import seed from "../data/books.json";
-import type { Book, BookData, BooksStorage } from "./books-storage";
+import seed from "./data/books.json";
+import type { Book, BookData } from "../domain/book";
+import type { BooksRepository } from "../domain/books-repository";
 
-export class BooksStorageInMemory implements BooksStorage {
+export class BooksRepositoryInMemory implements BooksRepository {
   private books: Book[] = structuredClone(seed);
 
   async findAll() {

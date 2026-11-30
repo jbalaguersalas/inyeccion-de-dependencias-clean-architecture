@@ -1,14 +1,15 @@
 import { MongoClient } from "mongodb";
 import { v4 as uuidv4 } from "uuid";
-import seed from "../data/books.json";
-import type { Book, BookData, BooksStorage } from "./books-storage";
+import seed from "./data/books.json";
+import type { Book, BookData } from "../domain/book";
+import type { BooksRepository } from "../domain/books-repository";
 
 // Guardamos el UUID en _id para no tener dos ids
 type BookDoc = BookData & { _id: string };
 
 const toBook = ({ _id, ...rest }: BookDoc): Book => ({ id: _id, ...rest });
 
-export class BooksStorageInNoSQL implements BooksStorage {
+export class BooksRepositoryMongo implements BooksRepository {
   private client = new MongoClient(process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017");
   private books = this.client.db(process.env.MONGODB_DB ?? "libros").collection<BookDoc>("books");
   private seeded?: Promise<void>;
